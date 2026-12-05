@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python for LeetCode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: clear, encouraging, compact
+   IDEA a workbook printed in Python's own blue and yellow: lesson on the left page, exercise on the right
+   PICTURE the live editor + test results; a progress ribbon of ten cells that fill yellow
+   COLOUR deep python blue sidebar, white page, yellow accent, dark code slab
+   TYPE Outfit display + Source Sans 3 text + JetBrains Mono code
+   LAYOUT laptop: fixed blue sidebar, lesson column; phone: blue top band with lesson chips, then lesson */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1824);--ink:light-dark(#13202d,#e6edf4);--mut:light-dark(#4e5f70,#9fb1c2);--line:light-dark(#dbe3ea,#22364a);--side:light-dark(#1b3d5f,#0a1520);--blue:light-dark(#2b6297,#7fb3e6);--yel:#ffd43b;--slab:#0f2236;--slabink:#e8eef5;--out:light-dark(#f2f6f9,#0a1520);--pass:light-dark(#1d7a4a,#5fd39a);--fail:light-dark(#b42318,#ff8a7a);--card:light-dark(#f7f9fb,#122233)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.88em;background:color-mix(in srgb,var(--blue) 12%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--blue)}
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#eaf2fa;padding:28px 20px;position:sticky;top:0;height:100vh;overflow-y:auto}
+aside h1{font:800 30px/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 8px;color:#fff}
+aside h1 span{color:var(--yel)}
+aside p{margin:0 0 18px;color:#bcd0e3;font-size:15px}
+.rib{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:4px 0 8px}
+.rib i{height:14px;border-radius:3px;background:#ffffff26}
+.rib i.on{background:var(--yel)}
+.tally{font-size:15px;color:#fff;margin-bottom:20px}
+nav.les{display:flex;flex-direction:column;gap:2px}
+nav.les a{display:flex;gap:12px;align-items:center;color:#dbe7f2;text-decoration:none;padding:9px 10px;border-radius:8px;font-size:16px;min-height:44px}
+nav.les a:hover{background:#ffffff14}
+nav.les a.cur{background:#ffffff22;color:#fff;font-weight:600}
+nav.les b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px Outfit,sans-serif;border:1.5px solid #ffffff55}
+nav.les a.done b{background:var(--yel);border-color:var(--yel);color:#1b3d5f}
+.py{margin-top:22px;font-size:14px;color:#bcd0e3;display:flex;gap:8px;align-items:center}
+.py i{width:9px;height:9px;border-radius:50%;background:#e0a800;flex:none}
+.py.ok i{background:#5fd39a}.py.bad i{background:#ff8a7a}
+main{padding:clamp(24px,4vw,56px) max(5vw,16px) 80px;max-width:940px}
+main h1{font:800 clamp(34px,5vw,50px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lede{font-size:19px;color:var(--mut);margin:0 0 28px;max-width:62ch}
+h2{font:700 24px/1.15 Outfit,sans-serif;letter-spacing:-.01em;margin:0 0 8px}
+.prose{max-width:68ch}
+.prose ul{padding-left:1.2em}.prose li{margin:6px 0}
+section.blk{margin-top:36px}
+.sub{color:var(--mut);margin:0 0 12px;font-size:15px}
+.ed{border-radius:12px;overflow:hidden;background:var(--slab);border:1px solid #1e3a57}
+.ed textarea{display:block;width:100%;border:0;resize:vertical;background:var(--slab);color:var(--slabink);font-size:15px;line-height:1.55;padding:16px 18px;tab-size:4;white-space:pre;overflow-x:auto;min-height:120px}
+.ed textarea:focus{outline:2px solid var(--yel);outline-offset:-2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#0b1a2a;border-top:1px solid #1e3a57;align-items:center}
+.bar .k{color:#8aa3bb;font-size:13px;margin-left:auto}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid transparent;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.go{background:var(--yel);color:#13202d}
+.go:hover{background:#ffe066}
+.go:disabled{opacity:.6;cursor:wait}
+.gh{background:transparent;color:#dbe7f2;border-color:#ffffff40}
+.gh:hover{background:#ffffff14}
+.out{margin:0;background:var(--out);color:var(--ink);font-size:14px;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:48px;border-top:1px solid #1e3a57}
+.out:empty::before{content:"Output appears here.";color:var(--mut)}
+.out .err{color:var(--fail)}
+.res{list-style:none;margin:0;padding:0;background:var(--out);border-top:1px solid #1e3a57}
+.res li{padding:10px 18px;border-top:1px solid var(--line);font-size:15px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.res li:first-child{border-top:0}
+.res .m{font-weight:700}
+.res .p .m{color:var(--pass)}.res .f .m{color:var(--fail)}
+.res code{background:none;padding:0}
+.res small{grid-column:2;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.win{padding:12px 18px;background:var(--yel);color:#13202d;font-weight:600}
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.quiz pre{background:var(--slab);color:var(--slabink);padding:12px 16px;border-radius:8px;font-size:14px;overflow-x:auto;margin:10px 0 14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{background:var(--bg);color:var(--ink);border-color:var(--line);font-family:"JetBrains Mono",monospace;font-weight:400;font-size:14px}
+.opts button:hover{border-color:var(--blue)}
+.opts button.right{border-color:var(--pass);background:color-mix(in srgb,var(--pass) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--fail);background:color-mix(in srgb,var(--fail) 12%,var(--bg))}
+.why{margin:12px 0 0;font-size:16px}
+.task p{max-width:68ch}
+.tag{display:inline-block;font-size:14px;margin-left:6px}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 16px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details pre{background:var(--slab);color:var(--slabink);padding:12px 16px;border-radius:8px;font-size:14px;overflow-x:auto}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:48px;flex-wrap:wrap}
+.pn a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--line);text-decoration:none;font-weight:600}
+.pn a.nx{background:var(--side);color:#fff;border-color:var(--side);margin-left:auto}
+.note{font-size:14px;color:var(--mut);margin-top:40px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;padding:20px 16px 14px}aside p{margin-bottom:12px}nav.les{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px;scroll-snap-type:x proximity}nav.les a{flex:none;scroll-snap-align:start;background:#ffffff10}nav.les a span{white-space:nowrap}.py{margin-top:10px}.bar .k{display:none}}
+@media(prefers-reduced-motion:no-preference){.rib i{transition:background .4s}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Python for <span>LeetCode</span></h1>
+  <p>Eleven short lessons, each ending with a real problem. The code runs real Python in your browser.</p>
+  <div class="rib" id="rib"></div>
+  <div class="tally" id="tally">0 of 11 problems solved</div>
+  <nav class="les" id="nav"></nav>
+  <div class="py" id="py"><i></i><span>Loading Python…</span></div>
+</aside>
+<main id="main"><h1>Python for LeetCode</h1><p class="lede">Loading lessons…</p></main>
+</div>
+<script>
+{
+const R = String.raw;
+const t = (expr, want, label) => ({expr, want, label: label || expr.replace(/^Solution\(\)\./, '')});
+
+const L = [
+{id:'basics', title:'Syntax in ten minutes', lede:'Indentation marks the blocks, there are no semicolons, and a few operators work differently from other languages.',
+body:`<ul>
+<li>A colon and an indent start a block. There are no braces. Use 4 spaces.</li>
+<li>Use <code>and</code>, <code>or</code> and <code>not</code> instead of <code>&amp;&amp;</code>, <code>||</code> and <code>!</code>. There is no <code>x++</code>, so write <code>x += 1</code>.</li>
+<li><code>range(n)</code> gives 0 to n−1. <code>range(a, b, step)</code> counts from a up to (not including) b. <code>range(n-1, -1, -1)</code> counts backwards.</li>
+<li><code>enumerate(nums)</code> gives index and value together. <code>zip(a, b)</code> walks two lists side by side.</li>
+<li><code>//</code> is integer division and rounds <em>down</em>, so <code>-7 // 2</code> is −4. <code>**</code> is power. Integers never overflow.</li>
+<li><code>float('inf')</code> is the usual starting value for a running minimum. <code>a, b = b, a</code> swaps two variables.</li>
+<li>Empty containers, <code>0</code>, <code>""</code> and <code>None</code> all count as false, so <code>if not nums:</code> means "if nums is empty".</li>
+</ul>`,
+example:R`nums = [3, 1, 4, 1, 5]
+total = 0
+for i, n in enumerate(nums):
+    if n % 2 == 1 and i > 0:
+        total += n
+print("odd values after index 0:", total)
+
+print(7 // 2, 7 % 2, 2 ** 10, -7 // 2)
+
+a, b = 1, 2
+a, b = b, a
+print(a, b)
+
+for i in range(5, 0, -1):
+    print(i, end=" ")
+print()
+print(float("inf") > 10 ** 18, 2 ** 100)`,
+quiz:{q:'What does this print?', code:'print(-7 // 2)', opts:['-3','-4','-3.5'], ans:1, why:'<code>//</code> rounds toward negative infinity, not toward zero. Watch for this when a problem uses negative numbers. Use <code>int(a / b)</code> if you need to drop the fractional part toward zero.'},
+ex:{name:'Running Sum of 1d Array', lc:'running-sum-of-1d-array', n:1480,
+prompt:'Return a list where element <code>i</code> is the sum of <code>nums[0]</code> through <code>nums[i]</code>. For example, <code>[1,2,3,4]</code> becomes <code>[1,3,6,10]</code>.',
+starter:R`class Solution:
+    def runningSum(self, nums: List[int]) -> List[int]:
+        # build a new list, keeping a running total
+        pass`,
+tests:[t('Solution().runningSum([1,2,3,4])','[1,3,6,10]'),t('Solution().runningSum([1,1,1,1,1])','[1,2,3,4,5]'),t('Solution().runningSum([3,1,2,10,1])','[3,4,6,16,17]'),t('Solution().runningSum([])','[]')],
+hint:'Start with <code>out = []</code> and <code>total = 0</code>. In the loop, add each number to <code>total</code> and call <code>out.append(total)</code>.',
+sol:R`class Solution:
+    def runningSum(self, nums: List[int]) -> List[int]:
+        out = []
+        total = 0
+        for n in nums:
+            total += n
+            out.append(total)
+        return out`}},
+
+{id:'loops', title:'Loops', lede:'Python\'s for loop is a for-each. There is no C-style for (i = 0; i < n; i++). You loop over items, and ask for indexes when you need them.',
+body:`<ul>
+<li><strong>Each item:</strong> <code>for n in nums:</code> works on lists, strings (each character), sets, dict keys, and anything else you can iterate over. There's no <code>.forEach()</code> method.</li>
+<li><strong>Index and value:</strong> <code>for i, n in enumerate(nums):</code> is the usual form. Use <code>enumerate(nums, 1)</code> to count from 1.</li>
+<li><strong>Index only:</strong> <code>for i in range(len(nums)):</code>. Other forms: <code>range(a, b)</code>, <code>range(a, b, step)</code>, and <code>range(n - 1, -1, -1)</code> to count backwards. <code>reversed(nums)</code> walks the items backwards.</li>
+<li><strong>Two lists side by side:</strong> <code>for a, b in zip(xs, ys):</code> stops at the shorter list.</li>
+<li><strong>Dicts:</strong> <code>for k in d</code> gives keys, and <code>for k, v in d.items()</code> gives pairs.</li>
+<li><strong>while</strong> is for loops where you move the index yourself: two pointers, skipping ahead, or stopping on a condition.</li>
+<li><code>break</code> leaves the loop and <code>continue</code> jumps to the next pass. Name a variable you don't need <code>_</code>: <code>for _ in range(3):</code>.</li>
+<li>Changing <code>i</code> inside a <code>for</code> does <em>not</em> skip ahead, because the next pass takes the next value from <code>range</code>. If you need that control, use <code>while</code>.</li>
+</ul>`,
+example:R`nums = [10, 20, 30]
+
+for n in nums:
+    print("each:", n)
+
+for i in range(len(nums)):
+    print("index:", i, nums[i])
+
+for i, n in enumerate(nums):
+    print("enumerate:", i, n)
+
+for i in range(len(nums) - 1, -1, -1):
+    print("backwards:", i, nums[i])
+
+for n in reversed(nums):
+    print("reversed:", n)
+
+names, ages = ["ana", "bo"], [31, 25]
+for name, age in zip(names, ages):
+    print("zip:", name, age)
+
+for name, age in {"ana": 31, "bo": 25}.items():
+    print("dict:", name, "is", age)
+
+i = 0
+while i < len(nums):
+    print("while, every 2nd:", nums[i])
+    i += 2
+
+for n in nums:
+    if n == 10:
+        continue
+    if n == 30:
+        break
+    print("after continue/break:", n)
+
+for _ in range(3):
+    print("hi", end=" ")
+print()`,
+quiz:{q:'What does this print?', code:'for i in range(5):\n    if i == 1:\n        i += 2\n    print(i, end=" ")', opts:['0 3 4','0 3 2 3 4','0 1 2 3 4'], ans:1, why:'Each pass takes the next value from <code>range</code>, so reassigning <code>i</code> only changes that one pass. To skip ahead, use a <code>while</code> loop and move <code>i</code> yourself.'},
+ex:{name:'Merge Strings Alternately', lc:'merge-strings-alternately', n:1768,
+prompt:'Merge two strings by alternating their letters, starting with <code>word1</code>. If one is longer, append the rest of it. For example, <code>"ab"</code> and <code>"pqrs"</code> give <code>"apbqrs"</code>. Try <code>zip</code>, or an index loop with <code>range</code>.',
+starter:R`class Solution:
+    def mergeAlternately(self, word1: str, word2: str) -> str:
+        pass`,
+tests:[t('Solution().mergeAlternately("abc", "pqr")','"apbqcr"'),t('Solution().mergeAlternately("ab", "pqrs")','"apbqrs"'),t('Solution().mergeAlternately("abcd", "pq")','"apbqcd"'),t('Solution().mergeAlternately("", "xy")','"xy"')],
+hint:'<code>for a, b in zip(word1, word2)</code> pairs up letters until the shorter word ends. Then add the leftovers with slicing: <code>word1[n:]</code> and <code>word2[n:]</code>, where <code>n</code> is the shorter length. Collect the pieces in a list and <code>"".join</code> them.',
+sol:R`class Solution:
+    def mergeAlternately(self, word1: str, word2: str) -> str:
+        out = []
+        for a, b in zip(word1, word2):
+            out.append(a)
+            out.append(b)
+        n = min(len(word1), len(word2))
+        out.append(word1[n:])
+        out.append(word2[n:])
+        return "".join(out)`}},
+
+{id:'lists', title:'Lists and slicing', lede:'The Python list is a dynamic array. Slicing alone solves half of the easy array problems.',
+body:`<ul>
+<li><code>append</code> and <code>pop()</code> at the end are O(1). <code>pop(0)</code> and <code>insert(0, x)</code> are O(n), so use a deque when you remove from the front.</li>
+<li><code>a[-1]</code> is the last element. <code>a[i:j]</code> is a copy from i up to (not including) j. <code>a[::-1]</code> is a reversed copy and <code>a[:]</code> a full copy.</li>
+<li><code>x in a</code> scans the whole list (O(n)). Use a set if you check this inside a loop.</li>
+<li><code>a.sort()</code> sorts in place and returns <code>None</code>. <code>sorted(a)</code> returns a new list.</li>
+<li>Build a 2D grid with <code>[[0] * cols for _ in range(rows)]</code>. <code>[[0] * cols] * rows</code> repeats the <em>same</em> row object.</li>
+<li>Assigning <code>b = a</code> does not copy. Both names point to one list.</li>
+</ul>`,
+example:R`a = [5, 2, 8, 1]
+a.append(9)
+print(a[-1], a[1:3], a[::-1])
+a.sort()
+print(a, sorted(a, reverse=True))
+
+bad = [[0] * 3] * 2
+bad[0][0] = 1
+print("bad: ", bad)
+
+good = [[0] * 3 for _ in range(2)]
+good[0][0] = 1
+print("good:", good)
+
+squares = [x * x for x in range(6) if x % 2 == 0]
+print(squares, sum(squares), max(squares), len(squares))`,
+quiz:{q:'What does this print?', code:'a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)', opts:['[1, 2, 3]','[1, 2, 3, 4]','Error'], ans:1, why:'<code>b = a</code> makes a second name for the same list. Use <code>b = a[:]</code> or <code>a.copy()</code> when you need a separate copy.'},
+ex:{name:'Rotate Array', lc:'rotate-array', n:189,
+prompt:'Rotate <code>nums</code> to the right by <code>k</code> steps, changing the list <em>in place</em> without returning anything. For example, <code>[1,2,3,4,5,6,7]</code> with k = 3 becomes <code>[5,6,7,1,2,3,4]</code>. k can be larger than the length.',
+starter:R`class Solution:
+    def rotate(self, nums: List[int], k: int) -> None:
+        # modify nums in place
+        pass`,
+tests:[t('(lambda a: (Solution().rotate(a, 3), a)[1])([1,2,3,4,5,6,7])','[5,6,7,1,2,3,4]','rotate([1,2,3,4,5,6,7], 3)'),t('(lambda a: (Solution().rotate(a, 2), a)[1])([-1,-100,3,99])','[3,99,-1,-100]','rotate([-1,-100,3,99], 2)'),t('(lambda a: (Solution().rotate(a, 5), a)[1])([1,2])','[2,1]','rotate([1,2], 5)'),t('(lambda a: (Solution().rotate(a, 0), a)[1])([1,2,3])','[1,2,3]','rotate([1,2,3], 0)')],
+hint:'Start with <code>k %= len(nums)</code>. The answer is the last k items followed by the rest. To change the list in place, assign to <code>nums[:]</code>. Writing <code>nums = ...</code> only rebinds the local name.',
+sol:R`class Solution:
+    def rotate(self, nums: List[int], k: int) -> None:
+        k %= len(nums)
+        nums[:] = nums[-k:] + nums[:-k] if k else nums`}},
+
+{id:'strings', title:'Strings', lede:'Strings are immutable sequences of characters. You slice them like lists, and you build them with join.',
+body:`<ul>
+<li><code>s[i]</code>, <code>s[a:b]</code> and <code>s[::-1]</code> work as they do on lists. You cannot assign to <code>s[i]</code>.</li>
+<li>To build a string, collect the pieces in a list and call <code>"".join(parts)</code> once. Adding with <code>+=</code> in a loop copies the string each time.</li>
+<li><code>s.split()</code> splits on whitespace. <code>",".join(words)</code> puts the string back together.</li>
+<li>Character tests: <code>isalnum()</code>, <code>isalpha()</code> and <code>isdigit()</code>. Case: <code>lower()</code> and <code>upper()</code>.</li>
+<li><code>ord(c) - ord('a')</code> gives 0 to 25 for lowercase letters, which is handy for 26-slot count arrays. <code>chr()</code> converts back.</li>
+<li>f-strings: <code>f"{name} has {n}"</code>.</li>
+</ul>`,
+example:R`s = "A man, a plan"
+print(s.lower(), "|", s[::-1])
+
+words = s.split()
+print(words, "-".join(words))
+
+clean = "".join(c.lower() for c in s if c.isalnum())
+print(clean)
+
+print(ord("c") - ord("a"), chr(ord("a") + 2))
+counts = [0] * 26
+for c in "hello":
+    counts[ord(c) - ord("a")] += 1
+print(counts[ord("l") - ord("a")])
+
+name, n = "Ada", 3
+print(f"{name} solved {n} problems")`,
+quiz:{q:'What happens?', code:'s = "abc"\ns[0] = "z"', opts:['s becomes "zbc"','TypeError','Nothing'], ans:1, why:'Strings are immutable. Convert with <code>list(s)</code>, change the list, then <code>"".join(...)</code> it back.'},
+ex:{name:'Valid Palindrome', lc:'valid-palindrome', n:125,
+prompt:'Lowercase the string and keep only letters and digits. Return <code>True</code> if the result reads the same forwards and backwards.',
+starter:R`class Solution:
+    def isPalindrome(self, s: str) -> bool:
+        pass`,
+tests:[t('Solution().isPalindrome("A man, a plan, a canal: Panama")','True'),t('Solution().isPalindrome("race a car")','False'),t('Solution().isPalindrome(" ")','True'),t('Solution().isPalindrome("0P")','False')],
+hint:'Build a cleaned list with a comprehension, <code>[c.lower() for c in s if c.isalnum()]</code>, and compare it with its reverse. (In an interview you might be asked to do it with two pointers and O(1) extra space.)',
+sol:R`class Solution:
+    def isPalindrome(self, s: str) -> bool:
+        clean = [c.lower() for c in s if c.isalnum()]
+        return clean == clean[::-1]`}},
+
+{id:'hashing', title:'Dicts and sets', lede:'Hash maps turn O(n²) searches into O(n). Most Blind 75 problems use one.',
+body:`<ul>
+<li><code>d[k]</code> raises <code>KeyError</code> when the key is missing. <code>d.get(k, 0)</code> returns a default instead.</li>
+<li><code>k in d</code> and <code>x in s</code> are O(1) on average.</li>
+<li>Loop with <code>for k, v in d.items()</code>. Dicts keep insertion order.</li>
+<li>Sets support <code>a &amp; b</code> (intersection), <code>a | b</code> (union) and <code>a - b</code> (difference).</li>
+<li>Keys must be immutable. A tuple like <code>(row, col)</code> works. A list does not, so convert it with <code>tuple(lst)</code>.</li>
+</ul>`,
+example:R`counts = {}
+for ch in "banana":
+    counts[ch] = counts.get(ch, 0) + 1
+print(counts)
+for ch, c in counts.items():
+    print(ch, c)
+
+seen = set()
+for x in [3, 1, 3, 2]:
+    if x in seen:
+        print("duplicate:", x)
+    seen.add(x)
+
+a, b = {1, 2, 3}, {2, 3, 4}
+print(a & b, a | b, a - b)
+
+visited = {(0, 0): "start"}
+print(visited[(0, 0)], (1, 2) in visited)`,
+quiz:{q:'Which of these can be a dict key?', opts:['[1, 2]','(1, 2)','{1, 2}'], ans:1, why:'Tuples are immutable, so they are hashable. Lists and sets can change, so they cannot be keys.'},
+ex:{name:'Two Sum', lc:'two-sum', n:1,
+prompt:'Return the indices of the two numbers that add up to <code>target</code>. Exactly one answer exists. Aim for one pass.',
+starter:R`class Solution:
+    def twoSum(self, nums: List[int], target: int) -> List[int]:
+        pass`,
+tests:[t('sorted(Solution().twoSum([2,7,11,15], 9))','[0,1]','twoSum([2,7,11,15], 9)'),t('sorted(Solution().twoSum([3,2,4], 6))','[1,2]','twoSum([3,2,4], 6)'),t('sorted(Solution().twoSum([3,3], 6))','[0,1]','twoSum([3,3], 6)'),t('sorted(Solution().twoSum([-1,-2,-3,-4,-5], -8))','[2,4]','twoSum([-1,-2,-3,-4,-5], -8)')],
+hint:'Keep a dict that maps each value to its index. For every number, check whether <code>target - n</code> is already in the dict before you add the number.',
+sol:R`class Solution:
+    def twoSum(self, nums: List[int], target: int) -> List[int]:
+        seen = {}
+        for i, n in enumerate(nums):
+            if target - n in seen:
+                return [seen[target - n], i]
+            seen[n] = i`}},
+
+{id:'collections', title:'Counter, defaultdict, deque', lede:'Three tools from the collections module replace a lot of boilerplate.',
+body:`<ul>
+<li><code>Counter(iterable)</code> counts items. <code>c.most_common(k)</code> gives the top k. Missing keys count as 0, and <code>Counter(a) == Counter(b)</code> is an anagram check.</li>
+<li><code>defaultdict(list)</code> creates an empty list the first time you use a key. It's the standard way to group items or build graph adjacency lists.</li>
+<li><code>deque</code> has O(1) <code>append</code>, <code>appendleft</code>, <code>pop</code> and <code>popleft</code>. Use it as the queue in BFS.</li>
+<li>On LeetCode these are already imported. Outside it, write <code>from collections import Counter, defaultdict, deque</code>.</li>
+</ul>`,
+example:R`from collections import Counter, defaultdict, deque
+
+c = Counter("mississippi")
+print(c, c.most_common(2), c["z"])
+print(Counter("listen") == Counter("silent"))
+
+graph = defaultdict(list)
+for u, v in [(0, 1), (0, 2), (1, 2)]:
+    graph[u].append(v)
+    graph[v].append(u)
+print(dict(graph))
+
+q = deque([1])
+q.append(2)
+q.appendleft(0)
+print(q.popleft(), q)`,
+quiz:{q:'Removing from the front: what does list.pop(0) cost compared with deque.popleft()?', opts:['O(1) vs O(1)','O(n) vs O(1)','O(log n) vs O(1)'], ans:1, why:'A list shifts every remaining element. A deque is a doubly linked block structure, so both of its ends are cheap.'},
+ex:{name:'Group Anagrams', lc:'group-anagrams', n:49,
+prompt:'Group words that are anagrams of each other. The order of groups and of words within a group does not matter.',
+starter:R`class Solution:
+    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:
+        pass`,
+tests:[t('sorted(sorted(g) for g in Solution().groupAnagrams(["eat","tea","tan","ate","nat","bat"]))','[["ate","eat","tea"],["bat"],["nat","tan"]]','groupAnagrams(["eat","tea","tan","ate","nat","bat"])'),t('sorted(sorted(g) for g in Solution().groupAnagrams([""]))','[[""]]','groupAnagrams([""])'),t('sorted(sorted(g) for g in Solution().groupAnagrams(["a"]))','[["a"]]','groupAnagrams(["a"])')],
+hint:'All anagrams give the same string when their letters are sorted: <code>"".join(sorted(w))</code>. Use that as the key of a <code>defaultdict(list)</code>.',
+sol:R`class Solution:
+    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:
+        groups = defaultdict(list)
+        for w in strs:
+            groups["".join(sorted(w))].append(w)
+        return list(groups.values())`}},
+
+{id:'heaps', title:'Sorting, heaps, binary search', lede:'Sort with a key, keep the top k items in a heap, and find positions in sorted lists with bisect.',
+body:`<ul>
+<li><code>sorted(items, key=lambda p: (-p[1], p[0]))</code> sorts by the second field descending, then the first ascending. Sorting is stable.</li>
+<li><code>heapq</code> is a <em>min</em>-heap on a plain list: <code>heappush</code>, <code>heappop</code>, <code>heapify</code>, with the smallest item at <code>h[0]</code>.</li>
+<li>For a max-heap, push <code>-x</code> and negate when you pop. For priorities, push tuples like <code>(dist, node)</code>. They compare by the first item.</li>
+<li>For "k largest", keep a min-heap of size k and pop whenever it grows past k. That's O(n log k).</li>
+<li><code>bisect_left(a, x)</code> gives the first index where x could be inserted into sorted <code>a</code>.</li>
+</ul>`,
+example:R`import heapq, bisect
+
+people = [("ana", 31), ("bo", 25), ("cy", 31)]
+print(sorted(people, key=lambda p: (-p[1], p[0])))
+
+h = []
+for x in [5, 1, 8, 3]:
+    heapq.heappush(h, x)
+print("min:", heapq.heappop(h), "next:", h[0])
+
+mx = [-x for x in [5, 1, 8, 3]]
+heapq.heapify(mx)
+print("max:", -heapq.heappop(mx))
+print(heapq.nlargest(2, [5, 1, 8, 3]))
+
+arr = [1, 3, 3, 7]
+print(bisect.bisect_left(arr, 3), bisect.bisect_right(arr, 3))`,
+quiz:{q:'You push -x for every x in [5, 1, 8]. What does -heapq.heappop(h) return?', opts:['1','5','8'], ans:2, why:'The smallest stored value is −8, and negating it gives 8, the maximum. This is the standard max-heap trick.'},
+ex:{name:'Kth Largest Element in an Array', lc:'kth-largest-element-in-an-array', n:215,
+prompt:'Return the k-th largest element (in sorted order, so duplicates count). <code>sorted(nums)[-k]</code> works, but practise the heap version.',
+starter:R`class Solution:
+    def findKthLargest(self, nums: List[int], k: int) -> int:
+        pass`,
+tests:[t('Solution().findKthLargest([3,2,1,5,6,4], 2)','5'),t('Solution().findKthLargest([3,2,3,1,2,4,5,5,6], 4)','4'),t('Solution().findKthLargest([1], 1)','1'),t('Solution().findKthLargest([-1,-1], 2)','-1')],
+hint:'Push each number into a min-heap and pop whenever its size goes over k. At the end, <code>heap[0]</code> is the answer.',
+sol:R`class Solution:
+    def findKthLargest(self, nums: List[int], k: int) -> int:
+        heap = []
+        for n in nums:
+            heapq.heappush(heap, n)
+            if len(heap) > k:
+                heapq.heappop(heap)
+        return heap[0]`}},
+
+{id:'linked-lists', title:'Classes, linked lists, recursion', lede:'LeetCode wraps every answer in a class and gives you node classes. Here is how to read and use them.',
+body:`<ul>
+<li>Every method takes <code>self</code> as its first parameter. Call it as <code>self.helper(x)</code>, or define a nested function inside the method.</li>
+<li>LeetCode defines <code>ListNode(val, next)</code> and <code>TreeNode(val, left, right)</code> for you. <code>Optional[ListNode]</code> means a node or <code>None</code>.</li>
+<li>Check nodes with <code>if not node:</code> or <code>if node is None:</code>. Use <code>is</code> only for <code>None</code> and <code>==</code> for values.</li>
+<li>A nested function can read outer variables and change them in place (<code>res.append</code>). To <em>reassign</em> one, it must first say <code>nonlocal name</code>.</li>
+<li>A dummy head node (<code>dummy = ListNode()</code>) removes special cases when you build or splice lists.</li>
+<li>This course preloads <code>ListNode</code>, <code>TreeNode</code>, <code>build_list</code>, <code>to_list</code> and <code>build_tree</code>, plus the modules LeetCode imports.</li>
+</ul>`,
+example:R`class Node:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+def build(vals):
+    dummy = Node()
+    cur = dummy
+    for v in vals:
+        cur.next = Node(v)
+        cur = cur.next
+    return dummy.next
+
+node = build([1, 2, 3])
+while node:
+    print(node.val, end=" -> ")
+    node = node.next
+print("None")
+
+def count_calls(n):
+    calls = 0
+    def go(k):
+        nonlocal calls
+        calls += 1
+        if k > 0:
+            go(k - 1)
+    go(n)
+    return calls
+
+print(count_calls(4))`,
+quiz:{q:'Without the nonlocal line, what happens when go() runs calls += 1?', opts:['It works the same','UnboundLocalError','It creates a global'], ans:1, why:'Assigning to <code>calls</code> makes it local to <code>go</code>, so reading it first fails. Mutating calls like <code>list.append</code> do not need <code>nonlocal</code>.'},
+ex:{name:'Reverse Linked List', lc:'reverse-linked-list', n:206,
+prompt:'Reverse a singly linked list and return the new head.',
+starter:R`class Solution:
+    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        pass`,
+tests:[t('to_list(Solution().reverseList(build_list([1,2,3,4,5])))','[5,4,3,2,1]','reverseList(1→2→3→4→5)'),t('to_list(Solution().reverseList(build_list([1,2])))','[2,1]','reverseList(1→2)'),t('to_list(Solution().reverseList(build_list([])))','[]','reverseList(empty)')],
+hint:'Walk with <code>prev = None</code> and <code>cur = head</code>. Save <code>cur.next</code> first, point <code>cur.next</code> back at <code>prev</code>, then move both pointers forward.',
+sol:R`class Solution:
+    def reverseList(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        prev = None
+        cur = head
+        while cur:
+            nxt = cur.next
+            cur.next = prev
+            prev = cur
+            cur = nxt
+        return prev`}},
+
+{id:'trees', title:'Trees: DFS and BFS', lede:'Most tree problems are a recursive DFS of a few lines, or a BFS that processes one level at a time.',
+body:`<ul>
+<li>DFS: handle <code>None</code> first, then combine the results of <code>node.left</code> and <code>node.right</code>.</li>
+<li>BFS by level: take a deque and loop <code>for _ in range(len(q))</code> to process exactly one level per pass.</li>
+<li>LeetCode writes trees level by level, with <code>null</code> for gaps: <code>[3,9,20,null,null,15,7]</code>. Here <code>build_tree</code> reads that format (with <code>None</code>).</li>
+<li>Python's default recursion limit is about 1000. That's fine for balanced trees. For very deep inputs, use an explicit stack.</li>
+</ul>`,
+example:R`root = build_tree([3, 9, 20, None, None, 15, 7])
+
+def dfs(node, depth):
+    if not node:
+        return
+    print("  " * depth + str(node.val))
+    dfs(node.left, depth + 1)
+    dfs(node.right, depth + 1)
+
+dfs(root, 0)
+
+q = deque([root])
+level = 0
+while q:
+    vals = []
+    for _ in range(len(q)):
+        node = q.popleft()
+        vals.append(node.val)
+        if node.left:
+            q.append(node.left)
+        if node.right:
+            q.append(node.right)
+    print("level", level, vals)
+    level += 1`,
+quiz:{q:'Which structure holds the frontier in a level-order traversal?', opts:['list with pop(0)','deque with popleft()','heapq'], ans:1, why:'A deque gives O(1) removal from the front. Using <code>pop(0)</code> on a list makes BFS O(n²).'},
+ex:{name:'Maximum Depth of Binary Tree', lc:'maximum-depth-of-binary-tree', n:104,
+prompt:'Return the number of nodes on the longest path from the root down to a leaf.',
+starter:R`class Solution:
+    def maxDepth(self, root: Optional[TreeNode]) -> int:
+        pass`,
+tests:[t('Solution().maxDepth(build_tree([3,9,20,None,None,15,7]))','3','maxDepth([3,9,20,null,null,15,7])'),t('Solution().maxDepth(build_tree([1,None,2]))','2','maxDepth([1,null,2])'),t('Solution().maxDepth(build_tree([]))','0','maxDepth([])'),t('Solution().maxDepth(build_tree([1,2,None,3,None,4]))','4','maxDepth([1,2,null,3,null,4])')],
+hint:'An empty tree has depth 0. Otherwise the depth is 1 plus the larger of the two subtree depths. Call <code>self.maxDepth</code> recursively.',
+sol:R`class Solution:
+    def maxDepth(self, root: Optional[TreeNode]) -> int:
+        if not root:
+            return 0
+        return 1 + max(self.maxDepth(root.left), self.maxDepth(root.right))`}},
+
+{id:'windows', title:'Two pointers and sliding windows', lede:'Two moving indices replace nested loops, turning O(n²) into O(n).',
+body:`<ul>
+<li><strong>From both ends</strong> on sorted data: move the left pointer up when the sum is too small and the right pointer down when it is too big.</li>
+<li><strong>Fixed window</strong> of size k: add the item that enters and subtract the one that leaves, instead of re-summing.</li>
+<li><strong>Variable window</strong>: grow <code>right</code> every step and move <code>left</code> forward while the window is invalid. Track what is inside with a dict, set or Counter.</li>
+<li>Window length is <code>right - left + 1</code>.</li>
+</ul>`,
+example:R`def pair_with_sum(nums, target):
+    lo, hi = 0, len(nums) - 1
+    while lo < hi:
+        s = nums[lo] + nums[hi]
+        if s == target:
+            return lo, hi
+        if s < target:
+            lo += 1
+        else:
+            hi -= 1
+    return None
+
+print(pair_with_sum([1, 3, 4, 6, 9], 10))
+
+def max_window_sum(nums, k):
+    window = sum(nums[:k])
+    best = window
+    for right in range(k, len(nums)):
+        window += nums[right] - nums[right - k]
+        best = max(best, window)
+    return best
+
+print(max_window_sum([2, 1, 5, 1, 3, 2], 3))`,
+quiz:{q:'In a variable sliding window, how many times can each index enter and leave the window?', opts:['Once each, so O(n)','Up to n times, so O(n²)','log n times'], ans:0, why:'<code>left</code> and <code>right</code> only ever move forward, so together they take at most 2n steps.'},
+ex:{name:'Longest Substring Without Repeating Characters', lc:'longest-substring-without-repeating-characters', n:3,
+prompt:'Return the length of the longest substring that contains no repeated character.',
+starter:R`class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        pass`,
+tests:[t('Solution().lengthOfLongestSubstring("abcabcbb")','3'),t('Solution().lengthOfLongestSubstring("bbbbb")','1'),t('Solution().lengthOfLongestSubstring("pwwkew")','3'),t('Solution().lengthOfLongestSubstring("")','0'),t('Solution().lengthOfLongestSubstring("abba")','2')],
+hint:'Remember the last index of each character. When <code>ch</code> was last seen at or after <code>left</code>, jump <code>left</code> to one past that index. The <code>"abba"</code> test catches anyone who forgets the "at or after left" check.',
+sol:R`class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        last = {}
+        left = best = 0
+        for right, ch in enumerate(s):
+            if ch in last and last[ch] >= left:
+                left = last[ch] + 1
+            last[ch] = right
+            best = max(best, right - left + 1)
+        return best`}},
+
+{id:'gotchas', title:'Gotchas and backtracking', lede:'These are the Python mistakes that most often produce wrong answers on code that looks correct.',
+body:`<ul>
+<li><strong>Mutable defaults.</strong> <code>def f(x, acc=[])</code> shares one list across every call. Use <code>acc=None</code> and create the list inside.</li>
+<li><strong>Saving references.</strong> In backtracking, <code>res.append(path)</code> saves the list that you keep changing. Save <code>path[:]</code>.</li>
+<li><strong>Repeated rows.</strong> <code>[[]] * 3</code> holds the same inner list three times.</li>
+<li><strong>Changing what you loop over.</strong> Don't add to or remove from a list or dict while you iterate over it. Loop over a copy instead.</li>
+<li><strong>Nothing returned.</strong> A function that ends without <code>return</code> gives <code>None</code>. It's the most common reason for "None" in a test failure.</li>
+</ul>`,
+example:R`def add(x, acc=[]):
+    acc.append(x)
+    return acc
+print(add(1), add(2))
+
+res, path = [], []
+for x in [1, 2]:
+    path.append(x)
+    res.append(path)
+print("references:", res)
+
+res2, path2 = [], []
+for x in [1, 2]:
+    path2.append(x)
+    res2.append(path2[:])
+print("copies:    ", res2)
+
+rows = [[]] * 3
+rows[0].append(1)
+print(rows)`,
+quiz:{q:'What does this print?', code:'rows = [[]] * 3\nrows[0].append(1)\nprint(rows)', opts:['[[1], [], []]','[[1], [1], [1]]','Error'], ans:1, why:'All three slots point to the same inner list. Write <code>[[] for _ in range(3)]</code> instead.'},
+ex:{name:'Subsets', lc:'subsets', n:78,
+prompt:'Return every subset of <code>nums</code> (the elements are distinct). Order does not matter. Use backtracking: at each index, either include the number or skip it.',
+starter:R`class Solution:
+    def subsets(self, nums: List[int]) -> List[List[int]]:
+        res, path = [], []
+        def backtrack(i):
+            pass
+        backtrack(0)
+        return res`,
+tests:[t('sorted(sorted(s) for s in Solution().subsets([1,2,3]))','[[],[1],[1,2],[1,2,3],[1,3],[2],[2,3],[3]]','subsets([1,2,3])'),t('sorted(sorted(s) for s in Solution().subsets([0]))','[[],[0]]','subsets([0])')],
+hint:'When <code>i == len(nums)</code>, append <code>path[:]</code> and return. Otherwise append <code>nums[i]</code>, recurse, pop it, and recurse again without it.',
+sol:R`class Solution:
+    def subsets(self, nums: List[int]) -> List[List[int]]:
+        res, path = [], []
+        def backtrack(i):
+            if i == len(nums):
+                res.append(path[:])
+                return
+            path.append(nums[i])
+            backtrack(i + 1)
+            path.pop()
+            backtrack(i + 1)
+        backtrack(0)
+        return res`}}
+];
+
+const PRE = R`import sys, io, json, math, heapq, bisect, itertools, functools
+from typing import *
+from collections import *
+_buf = io.StringIO()
+sys.stdout = _buf
+sys.stderr = _buf
+
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+def build_list(vals):
+    dummy = ListNode()
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def to_list(node):
+    out = []
+    while node and len(out) < 10000:
+        out.append(node.val)
+        node = node.next
+    return out
+
+def build_tree(vals):
+    if not vals or vals[0] is None:
+        return None
+    root = TreeNode(vals[0])
+    q = deque([root])
+    i = 1
+    while q and i < len(vals):
+        node = q.popleft()
+        if i < len(vals) and vals[i] is not None:
+            node.left = TreeNode(vals[i])
+            q.append(node.left)
+        i += 1
+        if i < len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i])
+            q.append(node.right)
+        i += 1
+    return root
+
+_results = []
+def _check(label, fn, want):
+    try:
+        got = fn()
+        _results.append([label, got == want, repr(got), repr(want)])
+    except Exception as e:
+        _results.append([label, False, type(e).__name__ + ": " + str(e), repr(want)])
+`;
+
+let state = {done:{}, code:{}};
+const KEY = 'py-leetcode-course';
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)) }catch(e){} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const tick = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+let pyReady = null;
+function loadPy(){
+  if(pyReady) return pyReady;
+  const pill = $('py');
+  pyReady = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload = async () => {
+      try{
+        pill.querySelector('span').textContent = 'Starting Python…';
+        const py = await loadPyodide();
+        pill.className = 'py ok';
+        pill.querySelector('span').textContent = 'Python ' + py.runPython('import sys; sys.version.split()[0]') + ' ready';
+        res(py);
+      }catch(e){ rej(e) }
+    };
+    s.onerror = () => rej(new Error('Could not download Python.'));
+    document.head.appendChild(s);
+  });
+  pyReady.catch(e => { pill.className = 'py bad'; pill.querySelector('span').textContent = 'Python failed to load. Reload to retry.' });
+  return pyReady;
+}
+
+function clean(msg){
+  const i = msg.indexOf('File "<exec>"');
+  let m = i >= 0 ? 'Traceback (most recent call last):\n  ' + msg.slice(i) : msg;
+  return m.replaceAll('"<exec>"', 'your code').trim();
+}
+
+async function execute(code, tests){
+  const py = await loadPy();
+  const ns = py.globals.get('dict')();
+  let out = '', err = null, results = null;
+  try{
+    py.runPython(PRE, {globals: ns});
+    try{ await py.runPythonAsync(code, {globals: ns}) }catch(e){ err = clean(e.message) }
+    if(!err && tests){
+      const src = tests.map(x => '_check(' + JSON.stringify(x.label) + ', lambda: ' + x.expr + ', ' + x.want + ')').join('\n');
+      try{
+        await py.runPythonAsync(src, {globals: ns});
+        results = JSON.parse(py.runPython('json.dumps(_results)', {globals: ns}));
+      }catch(e){ err = clean(e.message) }
+    }
+    out = py.runPython('_buf.getvalue()', {globals: ns});
+  }finally{
+    py.runPython('import sys\nsys.stdout = sys.__stdout__\nsys.stderr = sys.__stderr__');
+    ns.destroy();
+  }
+  return {out, err, results};
+}
+
+function renderSide(cur){
+  const n = Object.keys(state.done).length;
+  $('rib').innerHTML = L.map(l => '<i class="' + (state.done[l.id] ? 'on' : '') + '"></i>').join('');
+  $('tally').textContent = n + ' of ' + L.length + ' problems solved';
+  $('nav').innerHTML = L.map((l, i) => '<a href="#' + l.id + '" class="' + (l.id === cur ? 'cur ' : '') + (state.done[l.id] ? 'done' : '') + '"' + (l.id === cur ? ' aria-current="page"' : '') + '><b>' + (state.done[l.id] ? tick : i + 1) + '</b><span>' + esc(l.title) + '</span></a>').join('');
+  const a = $('nav').querySelector('.cur');
+  if(a && window.innerWidth <= 860) a.scrollIntoView({block:'nearest', inline:'center'});
+}
+
+function editor(k){
+  return '<div class="ed"><textarea id="code-' + k + '" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code"></textarea>'
+   + '<div class="bar"><button class="go" id="run-' + k + '">' + (k === 'task' ? 'Run tests' : 'Run') + '</button><button class="gh" id="reset-' + k + '">Reset</button><span class="k">Ctrl / ⌘ + Enter runs · Tab indents</span></div>'
+   + (k === 'task' ? '<div id="res-task"></div>' : '') + '<pre class="out" id="out-' + k + '" aria-live="polite"></pre></div>';
+}
+
+function size(ta){ ta.rows = Math.max(5, ta.value.split('\n').length + 1) }
+
+function bindEditor(ta, onRun, onChange){
+  const ins = s => { if(!document.execCommand('insertText', false, s)) ta.setRangeText(s, ta.selectionStart, ta.selectionEnd, 'end'); };
+  ta.addEventListener('keydown', e => {
+    const s = ta.selectionStart;
+    const line = ta.value.slice(ta.value.lastIndexOf('\n', s - 1) + 1, s);
+    if((e.metaKey || e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); onRun(); }
+    else if(e.key === 'Tab' && !e.shiftKey && !e.altKey){ e.preventDefault(); ins('    '); }
+    else if(e.key === 'Enter' && !e.shiftKey){
+      let ind = line.match(/^ */)[0];
+      if(/:\s*$/.test(line)) ind += '    ';
+      e.preventDefault(); ins('\n' + ind);
+    }
+    else if(e.key === 'Backspace' && s === ta.selectionEnd && line.length && /^ +$/.test(line) && line.length % 4 === 0){
+      e.preventDefault(); ta.setSelectionRange(s - 4, s); ins('');
+    }
+  });
+  ta.addEventListener('input', () => { size(ta); onChange(ta.value) });
+}
+
+function showRun(outEl, r){
+  outEl.textContent = r.out;
+  if(r.err){ const sp = document.createElement('span'); sp.className = 'err'; sp.textContent = (r.out ? '\n' : '') + r.err; outEl.appendChild(sp); }
+}
+
+function renderLesson(id){
+  const i = Math.max(0, L.findIndex(l => l.id === id));
+  const l = L[i], x = l.ex;
+  renderSide(l.id);
+  const q = l.quiz;
+  $('main').innerHTML =
+    '<h1>' + esc(l.title) + '</h1><p class="lede">' + l.lede + '</p>'
+    + '<section class="prose">' + l.body + '</section>'
+    + '<section class="blk"><h2>Try it</h2><p class="sub">Change anything and run it. Every run starts fresh.</p>' + editor('ex') + '</section>'
+    + '<section class="blk quiz"><h2>Quick check</h2><p>' + esc(q.q) + '</p>' + (q.code ? '<pre></pre>' : '') + '<div class="opts">' + q.opts.map((o, j) => '<button data-j="' + j + '"></button>').join('') + '</div><p class="why" hidden></p></section>'
+    + '<section class="blk task"><h2>Your turn: ' + esc(x.name) + '</h2><p>' + x.prompt + ' <a class="tag" href="https://leetcode.com/problems/' + x.lc + '/" target="_blank" rel="noopener">LeetCode ' + x.n + '</a></p>' + editor('task')
+    + '<details><summary>Hint</summary><p>' + x.hint + '</p></details><details><summary>Show a solution</summary><pre></pre></details></section>'
+    + '<nav class="pn">' + (i > 0 ? '<a href="#' + L[i-1].id + '">← ' + esc(L[i-1].title) + '</a>' : '') + (i < L.length - 1 ? '<a class="nx" href="#' + L[i+1].id + '">Next: ' + esc(L[i+1].title) + ' →</a>' : '<a class="nx" href="https://leetcode.com/problemset/" target="_blank" rel="noopener">On to the Blind 75 on LeetCode →</a>') + '</nav>'
+    + '<p class="note">Your code and progress are saved in this browser only. The examples on LeetCode already have typing, collections, heapq, bisect and math imported, as they are here. A run that never ends (an infinite loop) freezes the tab, so reload if that happens.</p>';
+
+  if(q.code) $('main').querySelector('.quiz pre').textContent = q.code;
+  $('main').querySelectorAll('.opts button').forEach(b => {
+    b.textContent = q.opts[+b.dataset.j];
+    b.addEventListener('click', () => {
+      const j = +b.dataset.j, why = $('main').querySelector('.why');
+      $('main').querySelectorAll('.opts button').forEach(o => o.classList.remove('right', 'wrong'));
+      b.classList.add(j === q.ans ? 'right' : 'wrong');
+      why.hidden = false;
+      why.innerHTML = (j === q.ans ? '<strong>Right.</strong> ' : '<strong>Not quite.</strong> ') + q.why;
+    });
+  });
+  $('main').querySelector('.task details:last-of-type pre').textContent = x.sol;
+
+  for(const k of ['ex', 'task']){
+    const key = l.id + ':' + k, orig = k === 'ex' ? l.example : x.starter;
+    const ta = $('code-' + k), outEl = $('out-' + k), btn = $('run-' + k);
+    ta.value = state.code[key] ?? orig; size(ta);
+    const run = async () => {
+      btn.disabled = true; const label = btn.textContent; btn.textContent = 'Running…';
+      outEl.textContent = '';
+      try{
+        const r = await execute(ta.value, k === 'task' ? x.tests : null);
+        showRun(outEl, r);
+        if(k === 'task') showResults(l, r);
+      }catch(e){ outEl.textContent = 'Python is not available: ' + e.message }
+      btn.disabled = false; btn.textContent = label;
+    };
+    bindEditor(ta, run, v => { state.code[key] = v; save() });
+    btn.addEventListener('click', run);
+    $('reset-' + k).addEventListener('click', () => { ta.value = orig; size(ta); delete state.code[key]; save(); outEl.textContent = ''; if(k === 'task') $('res-task').innerHTML = ''; ta.focus() });
+  }
+  window.scrollTo(0, 0);
+}
+
+function showResults(l, r){
+  const box = $('res-task');
+  if(!r.results){ box.innerHTML = ''; return }
+  const pass = r.results.filter(x => x[1]).length, all = pass === r.results.length;
+  box.innerHTML = (all ? '<div class="win">All ' + pass + ' tests pass. ' + (state.done[l.id] ? 'Still solved.' : 'Problem solved.') + '</div>' : '')
+    + '<ul class="res">' + r.results.map(([lab, ok, got, want]) => '<li class="' + (ok ? 'p' : 'f') + '"><span class="m">' + (ok ? 'Pass' : 'Fail') + '</span><code>' + esc(lab) + '</code>' + (ok ? '' : '<small>expected ' + esc(want) + ', got ' + esc(got) + '</small>') + '</li>').join('') + '</ul>';
+  if(all && !state.done[l.id]){ state.done[l.id] = true; save(); renderSide(l.id) }
+}
+
+function route(){ renderLesson(location.hash.slice(1) || L[0].id) }
+
+function start(data){
+  try{ const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if(s) state = s }catch(e){}
+  if(data && data.done) state = {done: data.done, code: data.code || {}};
+  state.done = state.done || {}; state.code = state.code || {};
+  window.claude?.hot?.snapshot?.(() => state);
+  window.addEventListener('hashchange', route);
+  route();
+  loadPy();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

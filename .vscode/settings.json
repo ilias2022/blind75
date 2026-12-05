@@ -1,0 +1,11 @@
+{
+    // Practice mode: no AI completions in this project.
+    // Turns off grey "ghost text" suggestions from any provider (Copilot included).
+    "editor.inlineSuggest.enabled": false,
+    // Turns off Copilot's code completions for this workspace.
+    "github.copilot.enable": {
+        "*": false
+    },
+    // Hides Copilot's "next edit" suggestions.
+    "github.copilot.nextEditSuggestions.enabled": false
+}

@@ -1,0 +1,7 @@
+[project]
+name = "blind75"
+version = "0.1.0"
+description = "Blind 75 practice solutions"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
